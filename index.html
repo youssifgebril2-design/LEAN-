@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>LEAN</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LEAN">
+<meta name="theme-color" id="metaTheme" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href='data:application/manifest+json,%7B%22name%22:%22LEAN%22,%22short_name%22:%22LEAN%22,%22display%22:%22standalone%22,%22background_color%22:%22%23000000%22,%22theme_color%22:%22%23000000%22,%22start_url%22:%22.%22%7D'>
+<style>
+:root{
+  --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
+  --text:#F2F2F7; --sub:#98989F; --ring-bg:rgba(255,255,255,.09);
+  --green:#30D158; --orange:#FF9F0A; --blue:#0A84FF; --purple:#BF5AF2; --red:#FF453A; --teal:#64D2FF;
+  --tabbar:rgba(18,18,20,.78); --shadow:none; --on-green:#04290F;
+}
+html[data-theme="light"]{
+  --bg:#F2F2F7; --card:#FFFFFF; --card2:#F2F2F7; --line:rgba(0,0,0,.07); --line2:rgba(0,0,0,.16);
+  --text:#1C1C1E; --sub:#6C6C70; --ring-bg:rgba(0,0,0,.07);
+  --green:#34C759; --orange:#FF9500; --blue:#007AFF; --purple:#AF52DE; --red:#FF3B30; --teal:#30B0C7;
+  --tabbar:rgba(249,249,251,.82); --shadow:0 8px 28px rgba(0,0,0,.07); --on-green:#04290F;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--text); font-size:16px; line-height:1.4; min-height:100vh;
+  -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.app{max-width:640px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+/* header */
+.top{position:sticky;top:0;z-index:30;max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;
+  background:linear-gradient(to bottom,var(--bg) 72%,transparent)}
+.hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.h-title{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.h-sub{color:var(--sub);font-size:13.5px;font-weight:500;margin-top:3px}
+.sync-pill{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sub);
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 11px;margin-top:4px;white-space:nowrap}
+.sync-pill .d{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+.sync-pill.warn .d{background:var(--orange);animation:pulse 1.2s infinite}
+.sync-pill.err .d{background:var(--red)}
+@keyframes pulse{50%{opacity:.35}}
+/* pages / cards */
+.page{display:none}.page.active{display:block;animation:fadeUp .28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cs{font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:.01em}
+.card h3{font-size:15px;font-weight:700}
+.mt{margin-top:12px}.mt2{margin-top:20px}
+/* hero weight */
+.big-num{font-size:46px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.05}
+.big-num small{font-size:19px;font-weight:700;color:var(--sub);letter-spacing:-.01em}
+.hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:6px}
+.chipset{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tchip{font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 10px;background:var(--card2);color:var(--sub);font-variant-numeric:tabular-nums}
+.tchip.good{color:var(--green);background:rgba(48,209,88,.13)}
+.tchip.bad{color:var(--red);background:rgba(255,69,58,.13)}
+/* rings */
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ring-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 12px}
+.ring-wrap{position:relative;width:118px;height:118px}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.ring-center .v{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ring-center .t{font-size:11px;color:var(--sub);font-weight:600}
+.ring-lab{font-size:13px;font-weight:700}
+.ring-sub{font-size:12px;color:var(--sub);font-weight:600;font-variant-numeric:tabular-nums;margin-top:-6px}
+/* small stats */
+.stat{padding:14px 16px}
+.stat .k{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.stat .k i{width:8px;height:8px;border-radius:4px;flex:none}
+.stat .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:5px}
+.stat .s{font-size:12px;color:var(--sub);font-weight:600;margin-top:1px}
+/* nudge */
+.nudge{display:flex;gap:12px;align-items:flex-start}
+.nudge .dot{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--teal));
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#04290F;flex:none}
+.nudge p{font-size:14.5px;line-height:1.45}
+.nudge .who{font-size:11.5px;color:var(--sub);font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}
+/* quick chips */
+.qrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.qrow::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:10px 15px;font-size:14px;font-weight:600;color:var(--text)}
+.chip:active{transform:scale(.96)}
+/* buttons */
+.btn{display:block;width:100%;text-align:center;background:var(--green);color:var(--on-green);
+  font-size:16px;font-weight:700;border-radius:14px;padding:14px;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card2);color:var(--text)}
+.btn.small{width:auto;display:inline-block;padding:9px 16px;font-size:14px;border-radius:11px}
+.btn.danger{background:rgba(255,69,58,.14);color:var(--red)}
+.btn:disabled{opacity:.45}
+/* forms */
+.frow{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:12.5px;color:var(--sub);font-weight:700;letter-spacing:.01em}
+input,select,textarea{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  font-size:16px;color:var(--text);width:100%;font-family:inherit;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:-1px}
+textarea{min-height:74px;resize:vertical}
+input[type="range"]{padding:0;accent-color:var(--green);height:32px}
+.hint{font-size:12px;color:var(--sub);line-height:1.4}
+.err{font-size:13px;color:var(--red);font-weight:600}
+/* segmented */
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:9px 4px;border-radius:10px;font-size:13.5px;font-weight:700;color:var(--sub);transition:.15s}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.28)}
+html[data-theme="light"] .seg button.on{box-shadow:0 1px 6px rgba(0,0,0,.1)}
+/* tab bar */
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;max-width:640px;margin:0 auto;
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  background:var(--tabbar);border-top:1px solid var(--line)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--sub);font-size:10.5px;font-weight:700}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--green)}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:640px;margin:0 auto;background:var(--card);
+  border-radius:24px 24px 0 0;padding:14px 20px calc(26px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .32s cubic-bezier(.22,1,.36,1);max-height:86vh;overflow:auto}
+.sheet.open{transform:none}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 14px}
+.sheet h2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
+/* toast */
+.toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,16px);
+  background:var(--card);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:600;
+  border-radius:999px;padding:11px 18px;z-index:70;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.35);
+  max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* coach chat */
+#page-coach .chat{display:flex;flex-direction:column;gap:10px;padding:4px 0 84px}
+.msg{max-width:84%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.46;word-wrap:break-word;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:var(--green);color:var(--on-green);border-bottom-right-radius:6px}
+.msg.coach{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg .ts{display:block;font-size:10.5px;opacity:.55;margin-top:5px;font-weight:600}
+.typing{display:flex;gap:4px;padding:14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--sub);animation:ty 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes ty{40%{transform:translateY(-4px);opacity:1}80%{transform:none;opacity:.4}}
+.chatbar{position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));left:0;right:0;z-index:41;max-width:640px;
+  margin:0 auto;padding:8px 16px;display:flex;gap:8px}
+.chatbar input{flex:1;border-radius:999px;background:var(--card);border:1px solid var(--line2);box-shadow:0 6px 24px rgba(0,0,0,.28)}
+.sendbtn{width:46px;height:46px;flex:none;border-radius:50%;background:var(--green);color:var(--on-green);
+  font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sendbtn:disabled{opacity:.4}
+.coach-tools{display:flex;gap:8px;margin-bottom:10px}
+/* charts */
+canvas.chart{width:100%;height:190px;display:block;margin-top:8px}
+.ld{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:5px;vertical-align:1px}
+.leg{font-size:12px;color:var(--sub);font-weight:600;margin-right:10px}
+/* workouts list */
+.wrow{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.wrow:last-child{border-bottom:0}
+.wrow .wt{font-weight:700;text-transform:capitalize}
+.wrow .wm{color:var(--sub);font-variant-numeric:tabular-nums}
+.wrow .wl{font-size:12.5px;color:var(--sub);margin-top:2px;white-space:pre-wrap}
+/* plan rows / settings rows */
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.prow:last-child{border-bottom:0}
+.prow b{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.prow .sub2{display:block;font-size:12px;color:var(--sub);font-weight:600}
+/* onboarding */
+.ob{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;overflow:auto;
+  padding:calc(26px + env(safe-area-inset-top)) 20px calc(34px + env(safe-area-inset-bottom))}
+.ob.show{display:block}
+.ob-inner{max-width:520px;margin:0 auto}
+.dots{display:flex;gap:6px;margin-bottom:22px}
+.dots i{width:6px;height:6px;border-radius:3px;background:var(--line2);transition:.25s}
+.dots i.on{background:var(--green);width:20px}
+.ob h1{font-size:27px;font-weight:800;letter-spacing:-.03em;margin-bottom:7px}
+.ob .lead{color:var(--sub);font-size:15px;margin-bottom:22px;line-height:1.5}
+.ob .brand{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--green);margin-bottom:14px}
+.obnav{display:flex;gap:10px;margin-top:22px}
+.backbtn{width:auto;padding:14px 18px;flex:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="hrow">
+    <div><div class="h-title" id="pageTitle">Today</div><div class="h-sub" id="pageSub"></div></div>
+    <div class="sync-pill" id="syncPill"><span class="d"></span><span id="syncTxt">–</span></div>
+  </div>
+</header>
+
+<main class="app">
+  <section id="page-today" class="page active"></section>
+  <section id="page-log" class="page"></section>
+  <section id="page-trends" class="page"></section>
+  <section id="page-coach" class="page">
+    <div class="coach-tools">
+      <button class="btn ghost small" id="btnReview">📋 Weekly Review</button>
+    </div>
+    <div class="chat" id="chatScroll"></div>
+    <div class="chatbar">
+      <input id="chatInput" placeholder="Message De7o…" autocomplete="off" enterkeyhint="send">
+      <button class="sendbtn" id="btnSend" aria-label="Send">↑</button>
+    </div>
+  </section>
+  <section id="page-settings" class="page"></section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab on" data-page="today" aria-label="Today">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>Today</button>
+  <button class="tab" data-page="log" aria-label="Log">
+    <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8.5v7M8.5 12h7"/></svg>Log</button>
+  <button class="tab" data-page="trends" aria-label="Trends">
+    <svg viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="M5 15l4.2-5 3.6 3 5.4-7"/></svg>Trends</button>
+  <button class="tab" data-page="coach" aria-label="Coach">
+    <svg viewBox="0 0 24 24"><path d="M20 12.3c0 4-3.6 7.2-8 7.2-1 0-2-.2-2.9-.5L4 20.5l1.3-3.4C4.5 15.9 4 14.2 4 12.3c0-4 3.6-7.2 8-7.2s8 3.2 8 7.2z"/></svg>Coach</button>
+  <button class="tab" data-page="settings" aria-label="Settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Settings</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+<div class="ob" id="ob"><div class="ob-inner" id="obInner"></div></div>
+<script>
+/* =========================== CORE =========================== */
+const K = { cfg:'lean_cfg', theme:'lean_theme', cache:'lean_cache', queue:'lean_queue' };
+
+// Safe storage: real localStorage when hosted (GitHub Pages), in-memory fallback in sandboxed previews.
+const store = (() => {
+  let mem = {}, ok = true;
+  try { localStorage.setItem('__lean_t','1'); localStorage.removeItem('__lean_t'); } catch(e){ ok = false; }
+  return {
+    get(k){ if(!ok) return (k in mem)? mem[k] : null;
+      try { const v = localStorage.getItem(k); return v===null? null : JSON.parse(v); } catch(e){ return (k in mem)? mem[k] : null; } },
+    set(k,v){ mem[k]=v; if(ok){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } },
+    del(k){ delete mem[k]; if(ok){ try{ localStorage.removeItem(k); }catch(e){} } }
+  };
+})();
+
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const state = {
+  cfg:null, settings:{}, daily:[], byDate:{}, workouts:[], coach:[], reviews:[],
+  queue:[], page:'today', range:28, logDate:null, flushing:false, lastPing:null
+};
+
+/* dates (Africa/Cairo) */
+const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+function addDays(d,n){ const x=new Date(d+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); }
+function prettyDate(d){ return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long'}); }
+function shortDate(d){ return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric', month:'short'}); }
+function weekStartOf(d){ const x=new Date(d+'T12:00:00Z'); return addDays(d, -((x.getUTCDay()+6)%7)); }
+
+/* numbers */
+const num = v => (v===''||v===null||v===undefined||isNaN(Number(v))) ? null : Number(v);
+const fmt = (n,d=0) => n==null ? '–' : Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+const wfmt = n => n==null ? '–' : (Math.round(n*10)/10).toFixed(1);
+const isTrue = v => v===true || String(v).toLowerCase()==='true';
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function toast(m, ms=2400){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), ms); }
+
+/* =========================== API + OFFLINE QUEUE =========================== */
+async function api(action, payload={}, timeoutMs=45000){
+  const cfg = state.cfg;
+  if(!cfg || !cfg.url) throw new Error('Not connected — add your backend URL in Settings.');
+  const ctrl = new AbortController();
+  const h = setTimeout(()=>ctrl.abort(), timeoutMs);
+  let res;
+  try {
+    res = await fetch(cfg.url, {
+      method:'POST', signal:ctrl.signal,
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, // simple request: avoids CORS preflight with Apps Script
+      body: JSON.stringify({ token:cfg.token, action, payload })
+    });
+  } catch(e){
+    throw new Error(e.name==='AbortError' ? 'Request timed out.' : 'Network unreachable.');
+  } finally { clearTimeout(h); }
+  let j;
+  try { j = await res.json(); } catch(e){ throw new Error('Server returned a non-JSON response — check the deployment URL.'); }
+  if(!j.ok) throw new Error(j.error || 'Server error.');
+  return j.data;
+}
+
+function queuePush(action, payload){
+  state.queue.push({ id: Date.now()+'-'+Math.random().toString(36).slice(2,7), action, payload });
+  store.set(K.queue, state.queue);
+  renderSync();
+  flushQueue();
+}
+async function flushQueue(){
+  if(state.flushing || !state.queue.length || !state.cfg) return;
+  state.flushing = true; renderSync();
+  try {
+    while(state.queue.length){
+      await api(state.queue[0].action, state.queue[0].payload);
+      state.queue.shift();
+      store.set(K.queue, state.queue);
+    }
+  } catch(e){ /* stay queued; retried by timer + online event */ }
+  state.flushing = false; renderSync();
+}
+setInterval(flushQueue, 30000);
+window.addEventListener('online', flushQueue);
+window.addEventListener('offline', renderSync);
+
+function renderSync(){
+  const p = $('#syncPill'), t = $('#syncTxt');
+  const q = state.queue.length;
+  p.classList.remove('warn','err');
+  if(!navigator.onLine){ p.classList.add('err'); t.textContent = q? `Offline · ${q} queued` : 'Offline'; }
+  else if(state.flushing || q){ p.classList.add('warn'); t.textContent = `Syncing · ${q}`; }
+  else t.textContent = 'Synced';
+}
+
+/* =========================== CACHE + BOOTSTRAP =========================== */
+function indexDaily(){
+  state.byDate = {};
+  state.daily.forEach(r => { if(r && r.date) state.byDate[r.date] = r; });
+}
+const row = d => state.byDate[d] || {};
+function saveCache(){
+  store.set(K.cache, { settings:state.settings, daily:state.daily, workouts:state.workouts,
+    coach:state.coach, reviews:state.reviews, at:Date.now() });
+}
+function loadLocal(){
+  state.cfg = store.get(K.cfg);
+  state.queue = store.get(K.queue) || [];
+  const c = store.get(K.cache);
+  if(c){ Object.assign(state, { settings:c.settings||{}, daily:c.daily||[], workouts:c.workouts||[], coach:c.coach||[], reviews:c.reviews||[] }); }
+  indexDaily();
+}
+async function refresh(){
+  const d = await api('getBootstrap', {});
+  state.settings = d.settings||{}; state.daily = d.daily||[]; state.workouts = d.workouts||[];
+  state.coach = d.coach||[]; state.reviews = d.reviews||[];
+  indexDaily(); saveCache();
+  return d;
+}
+
+/* Optimistic local write (mirrors the server merge rule) */
+function applyLocalDaily(date, patch){
+  let r = state.byDate[date];
+  if(!r){ r = { date }; state.daily.push(r); state.daily.sort((a,b)=> a.date<b.date?-1:1); state.byDate[date]=r; }
+  Object.keys(patch).forEach(k=>{
+    const v = patch[k];
+    if(v==='__CLEAR__'){ r[k]=''; return; }
+    if(v===''||v===null||v===undefined) return;
+    r[k]=v;
+  });
+  saveCache();
+}
+
+/* =========================== DERIVED DATA =========================== */
+function maAt(d){
+  let s=0,n=0;
+  for(let i=0;i<7;i++){ const w = num(row(addDays(d,-i)).weight_kg); if(w!=null){ s+=w; n++; } }
+  return n? s/n : null;
+}
+function lastKnownWeight(){
+  for(let i=state.daily.length-1;i>=0;i--){ const w=num(state.daily[i].weight_kg); if(w!=null) return w; }
+  return num(state.settings.start_weight);
+}
+function groupWeeks(days){
+  const m = {};
+  days.forEach(d=>{ const ws=weekStartOf(d); (m[ws]=m[ws]||[]).push(d); });
+  return Object.keys(m).sort().map(ws=>({ ws, days:m[ws] }));
+}
+const avgOf = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+
+/* =========================== NAVIGATION =========================== */
+const TITLES = { today:'Today', log:'Log', trends:'Trends', coach:'De7o', settings:'Settings' };
+function showPage(p){
+  state.page = p;
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.page===p));
+  $$('.page').forEach(s => s.classList.toggle('active', s.id==='page-'+p));
+  $('#pageTitle').textContent = TITLES[p];
+  const subs = { today: prettyDate(today()), log:'Edit any day', trends:'Patterns over time',
+    coach:'Your coach · never a yes-man', settings:'Targets & connection' };
+  const s = state.settings;
+  $('#pageSub').textContent = (p==='today' && s.start_date)
+    ? subs.today + ' · Day ' + (Math.round((new Date(today()+'T12:00:00Z') - new Date(s.start_date+'T12:00:00Z'))/86400000)+1)
+    : subs[p];
+  renderPage();
+}
+function renderPage(){
+  ({ today:renderToday, log:renderLog, trends:renderTrends, coach:renderCoach, settings:renderSettings })[state.page]();
+}
+
+/* =========================== TODAY =========================== */
+function ringSVG(pct, color, size=118, stroke=12){
+  const r=(size-stroke)/2, c=2*Math.PI*r;
+  const off = c * (1 - Math.min(Math.max(pct||0,0),1));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--ring-bg)" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}"
+      stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"
+      transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .6s cubic-bezier(.22,1,.36,1)"/></svg>`;
+}
+
+function nudge(){
+  const d=today(), t=row(d), y=row(addDays(d,-1)), s=state.settings;
+  const calT=num(s.calorie_target), proT=num(s.protein_target), days=num(s.train_days)||3;
+  const raw=num(t.weight_kg), ma=maAt(d);
+  const sleep = num(t.sleep_hours) ?? num(y.sleep_hours);
+  const kcal=num(t.dietary_kcal), pro=num(t.protein_g);
+  if(raw!=null && ma!=null && raw > ma*1.008)
+    return `Scale says ${wfmt(raw)}, average says <b>${wfmt(ma)}</b>. That spike is water and glycogen, not fat. The average is your number — move on.`;
+  if(sleep!=null && sleep<6)
+    return `${wfmt(sleep)}h of sleep — hunger will lie to you today. Front-load protein, keep decisions boring, lights out by 11.`;
+  if(kcal!=null && calT && kcal>calT)
+    return `You're <b>${fmt(kcal-calT)} kcal over</b>. Khalas — it's logged, it's data. No punishment cardio; just resume the plan at the next meal.`;
+  let noTrain=0; for(let i=1;i<=3;i++){ if(!isTrue(row(addDays(d,-i)).workout_done)) noTrain++; }
+  if(noTrain===3 && days>=3 && !isTrue(t.workout_done))
+    return `Three days without training. Today counts — even 35 focused minutes protects the muscle. Yalla.`;
+  if(proT && pro!=null && pro < proT*0.5)
+    return `Protein at <b>${fmt(pro)}/${fmt(proT)}g</b>. That gap doesn't close at 11pm — get a big hit in your next meal.`;
+  if(kcal!=null && calT)
+    return `<b>${fmt(Math.max(calT-kcal,0))} kcal</b> left, <b>${fmt(Math.max((proT||0)-(pro||0),0))}g</b> protein to go. Land both and today is a green day.`;
+  return `Simple wins today: hit the protein, hit the steps, sleep by 11:30. The average takes care of itself.`;
+}
+
+function renderToday(){
+  const d=today(), t=row(d), s=state.settings;
+  const raw=num(t.weight_kg), ma=maAt(d), ma7=maAt(addDays(d,-7));
+  const trend = (ma!=null && ma7!=null)? ma-ma7 : null;
+  const goal = num(s.goal_weight);
+  const calT=num(s.calorie_target)||0, proT=num(s.protein_target)||0;
+  const kcal=num(t.dietary_kcal), pro=num(t.protein_g);
+  const stepsT=num(s.step_target)||10000, sleepT=num(s.sleep_target)||7.5;
+  const big = ma!=null? ma : raw;
+
+  $('#page-today').innerHTML = `
+  <div class="stack">
+    <div class="card">
+      <div class="cs">WEIGHT · 7-DAY AVERAGE</div>
+      <div class="hero-row">
+        <div class="big-num">${wfmt(big)}<small> kg</small></div>
+        <div style="text-align:right"><div class="cs">TODAY</div>
+          <div style="font-size:19px;font-weight:800;font-variant-numeric:tabular-nums">${wfmt(raw)}</div></div>
+      </div>
+      <div class="chipset">
+        ${trend!=null? `<span class="tchip ${trend<=0?'good':'bad'}">${trend<=0?'▼':'▲'} ${wfmt(Math.abs(trend))} kg / wk</span>`:''}
+        ${goal!=null && big!=null? `<span class="tchip">${wfmt(Math.max(big-goal,0))} kg to ${wfmt(goal)}</span>`:''}
+        ${raw==null? `<span class="tchip">No weigh-in yet today</span>`:''}
+      </div>
+    </div>
+
+    <div class="rings">
+      <div class="card ring-card">
+        <div class="ring-wrap">${ringSVG(calT? (kcal||0)/calT :0, 'var(--orange)')}
+          <div class="ring-center"><div class="v">${fmt(kcal)}</div><div class="t">of ${fmt(calT)}</div></div></div>
+        <div class="ring-lab">Calories</div>
+        <div class="ring-sub">${kcal==null?'not logged': (calT? (kcal<=calT? fmt(calT-kcal)+' left' : `<span style="color:var(--red)">${fmt(kcal-calT)} over</span>`) : '')}</div>
+      </div>
+      <div class="card ring-card">
+        <div class="ring-wrap">${ringSVG(proT? (pro||0)/proT :0, 'var(--green)')}
+          <div class="ring-center"><div class="v">${fmt(pro)}<span style="font-size:12px">g</span></div><div class="t">of ${fmt(proT)}g</div></div></div>
+        <div class="ring-lab">Protein</div>
+        <div class="ring-sub">${pro==null?'not logged': fmt(Math.max(proT-pro,0))+'g to go'}</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card stat"><div class="k"><i style="background:var(--blue)"></i>Steps</div>
+        <div class="v">${fmt(num(t.steps))}</div><div class="s">target ${fmt(stepsT)}</div></div>
+      <div class="card stat"><div class="k"><i style="background:var(--purple)"></i>Sleep</div>
+        <div class="v">${num(t.sleep_hours)!=null? wfmt(num(t.sleep_hours))+'h':'–'}</div><div class="s">target ${sleepT}h${num(t.sleep_quality)!=null? ' · quality '+t.sleep_quality+'/5':''}</div></div>
+      <div class="card stat"><div class="k"><i style="background:var(--red)"></i>Active energy</div>
+        <div class="v">${fmt(num(t.active_kcal))}</div><div class="s">kcal burned</div></div>
+      <div class="card stat"><div class="k"><i style="background:var(--teal)"></i>Training</div>
+        <div class="v" style="font-size:17px">${isTrue(t.workout_done)? '✓ '+esc(t.workout_type||'done') : '—'}</div>
+        <div class="s">${isTrue(t.workout_done)? (num(t.workout_minutes)? fmt(num(t.workout_minutes))+' min':'logged') : 'nothing logged yet'}</div></div>
+    </div>
+
+    <div class="card nudge"><div class="dot">D7</div>
+      <div><div class="who">De7o says</div><p>${nudge()}</p></div></div>
+
+    <div class="qrow">
+      <button class="chip" data-q="weight">⚖️ Weight</button>
+      <button class="chip" data-q="food">🍽 Food</button>
+      <button class="chip" data-q="workout">🏋️ Workout</button>
+      <button class="chip" data-q="sleep">😴 Sleep</button>
+      <button class="chip" data-q="steps">👟 Steps</button>
+      <button class="chip" data-q="note">📝 Mood & note</button>
+    </div>
+  </div>`;
+  $$('#page-today .chip').forEach(b => b.onclick = () => quickLog(b.dataset.q));
+}
+
+/* =========================== SHEET + QUICK LOG =========================== */
+function openSheet(html, onMount){
+  $('#sheetBody').innerHTML = html;
+  $('#sheetBg').classList.add('open'); $('#sheet').classList.add('open');
+  if(onMount) onMount();
+}
+function closeSheet(){ $('#sheetBg').classList.remove('open'); $('#sheet').classList.remove('open'); }
+
+function saveDaily(patch, msg='Logged ✓'){
+  const d = patch.date || today();
+  delete patch.date;
+  applyLocalDaily(d, patch);
+  queuePush('syncDaily', Object.assign({ date:d, data_source:'manual' }, patch));
+  closeSheet(); toast(msg); renderPage();
+}
+
+function quickLog(kind){
+  const d=today(), t=row(d), s=state.settings;
+  const sheets = {
+    weight: {
+      h:'Log weight',
+      b:`<div class="frow"><label>Weight (kg)</label><input id="qv" type="number" inputmode="decimal" step="0.1" value="${lastKnownWeight()??''}"></div>`,
+      save:()=>{ const v=num($('#qv').value); if(v==null||v<30||v>250) return toast('Enter a weight in kg'); saveDaily({date:d, weight_kg:v}); }
+    },
+    food: {
+      h:"Today's food totals",
+      b:`<div class="frow2">
+          <div class="frow"><label>Calories (kcal)</label><input id="qk" type="number" inputmode="numeric" value="${num(t.dietary_kcal)??''}"></div>
+          <div class="frow"><label>Protein (g)</label><input id="qp" type="number" inputmode="numeric" value="${num(t.protein_g)??''}"></div></div>
+         <p class="hint">Running totals for the day — overwrite with the latest numbers from your food log.</p>`,
+      save:()=>{ const k=num($('#qk').value), p=num($('#qp').value);
+        if(k==null&&p==null) return toast('Enter at least one value');
+        const patch={date:d}; if(k!=null)patch.dietary_kcal=k; if(p!=null)patch.protein_g=p; saveDaily(patch); }
+    },
+    sleep: {
+      h:'Last night',
+      b:`<div class="frow2">
+          <div class="frow"><label>Hours asleep</label><input id="qh" type="number" inputmode="decimal" step="0.1" value="${num(t.sleep_hours)??''}"></div>
+          <div class="frow"><label>Quality</label><select id="qq">${[1,2,3,4,5].map(n=>`<option ${String(t.sleep_quality)===String(n)?'selected':''}>${n}</option>`).join('')}</select></div></div>`,
+      save:()=>{ const h=num($('#qh').value); if(h==null||h<0||h>16) return toast('Enter hours asleep');
+        saveDaily({date:d, sleep_hours:h, sleep_quality:num($('#qq').value)}); }
+    },
+    steps: {
+      h:'Steps today',
+      b:`<div class="frow"><label>Steps</label><input id="qs" type="number" inputmode="numeric" value="${num(t.steps)??''}"></div>`,
+      save:()=>{ const v=num($('#qs').value); if(v==null) return toast('Enter your step count'); saveDaily({date:d, steps:v}); }
+    },
+    note: {
+      h:'Mood & note',
+      b:`<div class="frow"><label>Mood (1–5)</label><select id="qm">${[1,2,3,4,5].map(n=>`<option ${String(t.mood)===String(n)?'selected':(n===3&&t.mood==null?'selected':'')}>${n}</option>`).join('')}</select></div>
+         <div class="frow"><label>Note</label><textarea id="qn">${esc(t.notes||'')}</textarea></div>`,
+      save:()=>saveDaily({date:d, mood:num($('#qm').value), notes:$('#qn').value.trim()||'__CLEAR__'})
+    },
+    workout: {
+      h:'Log workout',
+      b: workoutFormHTML(),
+      save:()=>saveWorkoutFromForm(d)
+    }
+  };
+  const cfg = sheets[kind];
+  openSheet(`<h2>${cfg.h}</h2>${cfg.b}<button class="btn mt" id="qsave">Save</button>`,
+    ()=>{ $('#qsave').onclick = cfg.save; const f=$('#sheetBody input'); if(f){ f.focus(); f.select&&f.select(); } });
+}
+
+const WTYPES = ['push','pull','legs','upper','lower','full','gym','cardio','swim','other'];
+function workoutFormHTML(w={}){
+  return `<div class="frow2">
+    <div class="frow"><label>Type</label><select id="wtype">${WTYPES.map(x=>`<option ${w.type===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="frow"><label>Minutes</label><input id="wmin" type="number" inputmode="numeric" value="${num(w.duration_min)??''}"></div></div>
+  <div class="frow2">
+    <div class="frow"><label>Avg HR (optional)</label><input id="whr" type="number" inputmode="numeric" value="${num(w.avg_hr)??''}"></div>
+    <div class="frow"><label>kcal (optional)</label><input id="wkcal" type="number" inputmode="numeric" value="${num(w.kcal)??''}"></div></div>
+  <div class="frow"><label>Key lifts</label><textarea id="wlifts" placeholder="Bench 4×8×70 · Row 3×10×60 · RDL 3×8×90">${esc(w.key_lifts||'')}</textarea></div>
+  <div class="frow"><label>Effort: <span id="weffv">${num(w.perceived_effort)??7}</span>/10</label>
+    <input id="weff" type="range" min="1" max="10" value="${num(w.perceived_effort)??7}" oninput="document.getElementById('weffv').textContent=this.value"></div>`;
+}
+function saveWorkoutFromForm(date){
+  const mins = num($('#wmin').value);
+  if(mins==null||mins<=0) return toast('Enter workout minutes');
+  const w = { date, type:$('#wtype').value, duration_min:mins, avg_hr:num($('#whr').value)??'',
+    kcal:num($('#wkcal').value)??'', key_lifts:$('#wlifts').value.trim(), perceived_effort:num($('#weff').value) };
+  state.workouts.push(w); state.workouts.sort((a,b)=>a.date<b.date?-1:1);
+  applyLocalDaily(date, { workout_done:true,
+    workout_type: row(date).workout_type || w.type,
+    workout_minutes: (num(row(date).workout_minutes)||0)+mins });
+  queuePush('logWorkout', w);
+  closeSheet(); toast('Workout logged ✓'); renderPage();
+}
+
+/* =========================== LOG PAGE =========================== */
+const LOG_FIELDS = [
+  ['weight_kg','Weight (kg)','decimal'], ['sleep_hours','Sleep (h)','decimal'], ['sleep_quality','Sleep quality 1–5','numeric'],
+  ['dietary_kcal','Calories in','numeric'], ['protein_g','Protein (g)','numeric'], ['steps','Steps','numeric'],
+  ['active_kcal','Active kcal','numeric'], ['resting_kcal','Resting kcal','numeric'], ['mood','Mood 1–5','numeric']
+];
+function renderLog(){
+  const d = state.logDate || today();
+  const t = row(d);
+  state._logOrig = {}; LOG_FIELDS.forEach(([f])=> state._logOrig[f] = num(t[f]));
+  state._logOrigNotes = t.notes || '';
+  const wk = state.workouts.filter(w=>w.date===d);
+
+  $('#page-log').innerHTML = `
+  <div class="stack">
+    <div class="card">
+      <div class="frow"><label>Day</label><input id="logDate" type="date" value="${d}" max="${today()}"></div>
+      <div class="frow2">${LOG_FIELDS.map(([f,l,m])=>`
+        <div class="frow"><label>${l}</label>
+        <input data-f="${f}" type="number" inputmode="${m}" step="${m==='decimal'?'0.1':'1'}" value="${num(t[f])??''}"></div>`).join('')}
+      </div>
+      <div class="frow"><label>Notes</label><textarea id="logNotes">${esc(t.notes||'')}</textarea></div>
+      <button class="btn" id="logSave">Save day</button>
+      <p class="hint mt" style="text-align:center">Clearing a field deletes that value from the sheet.</p>
+    </div>
+
+    <div class="card">
+      <h3>Workouts — ${shortDate(d)}</h3>
+      <div>${wk.length? wk.map(w=>`
+        <div class="wrow"><div><span class="wt">${esc(w.type)}</span>
+          ${w.key_lifts?`<div class="wl">${esc(w.key_lifts)}</div>`:''}</div>
+          <div class="wm">${fmt(num(w.duration_min))} min${num(w.kcal)?' · '+fmt(num(w.kcal))+' kcal':''}${num(w.perceived_effort)?' · RPE '+w.perceived_effort:''}</div></div>`).join('')
+        : `<p class="hint mt">No workouts logged for this day.</p>`}</div>
+      <div class="mt2">${workoutFormHTML()}</div>
+      <button class="btn ghost" id="wAdd">Add workout</button>
+    </div>
+  </div>`;
+
+  $('#logDate').onchange = e => { state.logDate = e.target.value; renderLog(); };
+  $('#wAdd').onclick = () => saveWorkoutFromForm(d);
+  $('#logSave').onclick = () => {
+    const patch = { date:d };
+    let changed = 0;
+    $$('#page-log input[data-f]').forEach(inp=>{
+      const f = inp.dataset.f, v = num(inp.value), was = state._logOrig[f];
+      if(v===was) return;
+      patch[f] = (v==null && was!=null) ? '__CLEAR__' : v;
+      if(patch[f]!==null && patch[f]!==undefined) changed++;
+    });
+    const notes = $('#logNotes').value.trim();
+    if(notes !== String(state._logOrigNotes||'').trim()){ patch.notes = notes || '__CLEAR__'; changed++; }
+    if(!changed) return toast('Nothing changed');
+    saveDaily(patch, 'Day saved ✓');
+  };
+}
+
+/* =========================== TRENDS =========================== */
+function renderTrends(){
+  const r = state.range;
+  $('#page-trends').innerHTML = `
+  <div class="stack">
+    <div class="seg" id="rangeSeg">${[7,28,90].map(n=>`<button data-r="${n}" class="${r===n?'on':''}">${n} days</button>`).join('')}</div>
+    <div class="card"><h3><span class="ld" style="background:var(--teal)"></span>Weight <span class="leg">raw</span><span class="ld" style="background:var(--green)"></span><span class="leg">7-day avg</span></h3>
+      <canvas id="chWeight" class="chart"></canvas></div>
+    <div class="card"><h3><span class="ld" style="background:var(--orange)"></span>Calories — weekly average vs target</h3>
+      <canvas id="chCal" class="chart"></canvas></div>
+    <div class="card"><h3><span class="ld" style="background:var(--green)"></span>Protein vs target</h3>
+      <canvas id="chPro" class="chart"></canvas></div>
+    <div class="card"><h3><span class="ld" style="background:var(--purple)"></span>Sleep <span class="leg">hours</span><span class="ld" style="background:var(--teal)"></span><span class="leg">training min</span></h3>
+      <canvas id="chSleep" class="chart"></canvas></div>
+    <div class="card"><h3><span class="ld" style="background:var(--blue)"></span>Training volume per week</h3>
+      <div class="cs" id="volSub"></div><canvas id="chVol" class="chart"></canvas></div>
+  </div>`;
+  $$('#rangeSeg button').forEach(b => b.onclick = () => { state.range = Number(b.dataset.r); renderTrends(); });
+  requestAnimationFrame(drawAllCharts);
+}
+
+function drawAllCharts(){
+  if(state.page!=='trends') return;
+  const r = state.range, d0 = today();
+  const days = []; for(let i=r-1;i>=0;i--) days.push(addDays(d0,-i));
+  const s = state.settings;
+  const calT = num(s.calorie_target), proT = num(s.protein_target), goal = num(s.goal_weight);
+
+  // weight
+  drawChart($('#chWeight'), {
+    labels: days.map(shortDate),
+    series: [
+      { type:'line', data: days.map(d=>num(row(d).weight_kg)), color:cssVar('--teal'), width:1.5, points:true, alpha:.8 },
+      { type:'line', data: days.map(maAt), color:cssVar('--green'), width:2.5 }
+    ],
+    targets: goal!=null? [{ value:goal, color:cssVar('--sub'), label:'goal' }] : [],
+    fmt: v=>wfmt(v)
+  });
+
+  // weekly calories
+  const weeks = groupWeeks(days);
+  drawChart($('#chCal'), {
+    labels: weeks.map(w=>shortDate(w.ws)),
+    series: [{ type:'bar', data: weeks.map(w=>avgOf(w.days.map(d=>num(row(d).dietary_kcal)).filter(v=>v!=null))), color:cssVar('--orange') }],
+    targets: calT? [{ value:calT, color:cssVar('--red'), label:'target' }] : []
+  });
+
+  // protein
+  const proDaily = r<=28;
+  drawChart($('#chPro'), {
+    labels: (proDaily?days:weeks.map(w=>w.ws)).map(shortDate),
+    series: [{ type:'bar', color:cssVar('--green'),
+      data: proDaily? days.map(d=>num(row(d).protein_g))
+        : weeks.map(w=>avgOf(w.days.map(d=>num(row(d).protein_g)).filter(v=>v!=null))) }],
+    targets: proT? [{ value:proT, color:cssVar('--sub'), label:'target' }] : []
+  });
+
+  // sleep vs training minutes
+  drawChart($('#chSleep'), {
+    labels: days.map(shortDate),
+    series: [
+      { type:'bar', axis:'r', data: days.map(d=>num(row(d).workout_minutes)), color:cssVar('--teal'), alpha:.55 },
+      { type:'line', data: days.map(d=>num(row(d).sleep_hours)), color:cssVar('--purple'), width:2.5, points:r<=28 }
+    ],
+    targets: [{ value:num(s.sleep_target)||7.5, color:cssVar('--sub'), label:'sleep target' }],
+    fmt: v=>wfmt(v)
+  });
+
+  // weekly volume
+  const vol = weeks.map(w=>{
+    let mins=0, sess=0;
+    w.days.forEach(d=>{ mins += num(row(d).workout_minutes)||0; if(isTrue(row(d).workout_done)) sess++; });
+    return { mins, sess };
+  });
+  const thisW = vol[vol.length-1];
+  $('#volSub').textContent = thisW? `This week: ${thisW.sess} session${thisW.sess===1?'':'s'} · ${fmt(thisW.mins)} min` : '';
+  drawChart($('#chVol'), {
+    labels: weeks.map(w=>shortDate(w.ws)),
+    series: [{ type:'bar', data: vol.map(v=>v.mins||null), color:cssVar('--blue') }]
+  });
+}
+
+/* Minimal dependency-free canvas chart: line + bar, dual axis, dashed targets */
+function drawChart(cv, cfg){
+  if(!cv) return;
+  const dpr = window.devicePixelRatio||1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W*dpr; cv.height = H*dpr;
+  const x = cv.getContext('2d'); x.scale(dpr,dpr); x.clearRect(0,0,W,H);
+  const SUB = cssVar('--sub'), LINE = cssVar('--line2');
+  const hasR = cfg.series.some(s=>s.axis==='r');
+  const L=40, R=hasR?40:10, T=8, B=20, pw=W-L-R, ph=H-T-B;
+  const n = cfg.labels.length; if(!n) return;
+  const step = pw/n, xi = i => L + step*(i+0.5);
+
+  function scale(axis){
+    let vals=[];
+    cfg.series.filter(s=>(s.axis||'l')===axis).forEach(s=> vals=vals.concat(s.data.filter(v=>v!=null)));
+    (cfg.targets||[]).forEach(t=>{ if(axis==='l') vals.push(t.value); });
+    if(!vals.length) return null;
+    let mn=Math.min(...vals), mx=Math.max(...vals);
+    if(mn===mx){ mn-=1; mx+=1; }
+    const pad=(mx-mn)*0.12; mn-=pad; mx+=pad;
+    if(mn<0 && Math.min(...vals)>=0) mn=0;
+    return { mn, mx, y:v=> T+ph*(1-(v-mn)/(mx-mn)) };
+  }
+  const SL = scale('l'), SR = scale('r');
+
+  // grid + left labels
+  x.font='600 10px -apple-system,system-ui'; x.fillStyle=SUB; x.strokeStyle=LINE; x.lineWidth=1;
+  if(SL){ for(let g=0; g<=3; g++){
+    const v = SL.mn + (SL.mx-SL.mn)*g/3, yy = SL.y(v);
+    x.globalAlpha=.6; x.beginPath(); x.moveTo(L,yy); x.lineTo(W-R,yy); x.stroke(); x.globalAlpha=1;
+    x.textAlign='right'; x.fillText((cfg.fmt||fmt)(Math.round(v*10)/10), L-6, yy+3);
+  }}
+  if(SR){ x.textAlign='left';
+    for(let g=0; g<=3; g++){ const v=SR.mn+(SR.mx-SR.mn)*g/3; x.fillText(fmt(Math.round(v)), W-R+6, SR.y(v)+3); } }
+
+  // bars
+  const bars = cfg.series.filter(s=>s.type==='bar');
+  bars.forEach((s,bi)=>{
+    const S = (s.axis==='r')? SR : SL; if(!S) return;
+    const bw = Math.min(step*0.62/bars.length, 22);
+    x.fillStyle = s.color; x.globalAlpha = s.alpha ?? 0.92;
+    s.data.forEach((v,i)=>{ if(v==null) return;
+      const bx = xi(i) - (bars.length*bw)/2 + bi*bw;
+      const y0 = S.y(Math.max(S.mn,0)), y1 = S.y(v);
+      const top = Math.min(y0,y1), hh = Math.max(Math.abs(y0-y1),2);
+      x.beginPath();
+      if(x.roundRect) x.roundRect(bx, top, bw-2, hh, 3); else x.rect(bx, top, bw-2, hh);
+      x.fill();
+    });
+    x.globalAlpha=1;
+  });
+
+  // lines
+  cfg.series.filter(s=>s.type==='line').forEach(s=>{
+    const S = (s.axis==='r')? SR : SL; if(!S) return;
+    x.strokeStyle=s.color; x.lineWidth=s.width||2; x.lineJoin='round'; x.lineCap='round';
+    x.globalAlpha = s.alpha ?? 1;
+    let pen=false; x.beginPath();
+    s.data.forEach((v,i)=>{ if(v==null){ pen=false; return; }
+      const px=xi(i), py=S.y(v);
+      if(!pen){ x.moveTo(px,py); pen=true; } else x.lineTo(px,py); });
+    x.stroke();
+    if(s.points){ x.fillStyle=s.color;
+      s.data.forEach((v,i)=>{ if(v==null) return; x.beginPath(); x.arc(xi(i),S.y(v),2.4,0,7); x.fill(); }); }
+    x.globalAlpha=1;
+  });
+
+  // dashed targets
+  (cfg.targets||[]).forEach(t=>{
+    if(!SL) return;
+    const yy=SL.y(t.value);
+    x.strokeStyle=t.color; x.setLineDash([5,5]); x.lineWidth=1.4;
+    x.beginPath(); x.moveTo(L,yy); x.lineTo(W-R,yy); x.stroke(); x.setLineDash([]);
+    if(t.label){ x.fillStyle=t.color; x.textAlign='right'; x.fillText(t.label, W-R-2, yy-4); }
+  });
+
+  // x labels
+  x.fillStyle=SUB; x.textAlign='center';
+  const every = Math.ceil(n/5);
+  cfg.labels.forEach((l,i)=>{ if(i%every===0 || i===n-1) x.fillText(l, xi(i), H-6); });
+}
+let _rz; window.addEventListener('resize', ()=>{ clearTimeout(_rz); _rz=setTimeout(drawAllCharts,200); });
+
+/* =========================== COACH =========================== */
+function fmtMsg(m){ return esc(m).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); }
+function renderCoach(){
+  const box = $('#chatScroll');
+  box.innerHTML = state.coach.length
+    ? state.coach.map(m=>`<div class="msg ${m.role==='coach'?'coach':'user'}">${fmtMsg(m.message)}<span class="ts">${esc(String(m.timestamp||'').slice(0,16))}</span></div>`).join('')
+    : `<div class="msg coach">Ahlan. I'm De7o — I see your weight trend, food, sleep, steps and every workout before you say a word. Ask me anything, or hit <b>Weekly Review</b> on Sunday nights.\n\nFair warning: I don't do yes-man. If the data says you're wrong, you'll hear it.</div>`;
+  requestAnimationFrame(()=> window.scrollTo(0, document.body.scrollHeight));
+}
+function pushCoachMsg(role, message){
+  state.coach.push({ timestamp:new Date().toISOString().slice(0,16).replace('T',' '), role, message });
+  if(state.coach.length>60) state.coach = state.coach.slice(-60);
+  saveCache(); renderCoach();
+}
+function typingOn(){
+  $('#chatScroll').insertAdjacentHTML('beforeend','<div class="msg coach typing" id="typing"><i></i><i></i><i></i></div>');
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function typingOff(){ const t=$('#typing'); if(t) t.remove(); }
+
+async function sendChat(){
+  const inp = $('#chatInput'), txt = inp.value.trim();
+  if(!txt) return;
+  if(!navigator.onLine) return toast('De7o needs a connection — message not sent');
+  inp.value=''; $('#btnSend').disabled=true;
+  pushCoachMsg('user', txt); typingOn();
+  try {
+    const r = await api('coach', { message:txt }, 90000);
+    typingOff(); pushCoachMsg('coach', r.reply);
+  } catch(e){
+    typingOff(); state.coach.pop(); saveCache(); renderCoach();
+    inp.value = txt; toast('Send failed: '+e.message, 3200);
+  }
+  $('#btnSend').disabled=false;
+}
+async function runReview(){
+  if(!confirm('Run the weekly review? De7o will analyze the last 7 days and write the summary row to your sheet.')) return;
+  if(!navigator.onLine) return toast('Connection needed for the review');
+  showPage('coach'); typingOn(); $('#btnReview').disabled=true;
+  try {
+    const r = await api('weeklyReview', {}, 120000);
+    typingOff();
+    pushCoachMsg('coach', '📋 WEEKLY REVIEW\n\n'+r.review);
+    state.reviews.push(Object.assign({ coach_summary:r.review, adjustments_made:r.adjustments }, r.stats));
+    saveCache(); toast('Review saved to WeeklyReviews ✓');
+  } catch(e){ typingOff(); toast('Review failed: '+e.message, 3200); }
+  $('#btnReview').disabled=false;
+}
+
+/* =========================== SETTINGS =========================== */
+const ACT_MULT = { sedentary:1.2, light:1.375, moderate:1.55, high:1.725 };
+function mifflin(sex, w, h, age){ return Math.round(10*w + 6.25*h - 5*age + (sex==='male'?5:-161)); }
+function computeTargets(p){
+  const bmr = mifflin(p.sex, p.weight, p.height, p.age);
+  const tdee = Math.round(bmr * (ACT_MULT[p.activity]||1.55));
+  const cal = Math.round(tdee*0.82/10)*10;                 // moderate 18% deficit — recomposition-appropriate
+  const pro = Math.round(p.weight*2.0/5)*5;                // 2.0 g/kg
+  const steps = p.activity==='sedentary'? 8000 : 10000;
+  let weeks = null;
+  if(p.goal && p.weight && p.goal < p.weight) weeks = Math.ceil(Math.log(p.goal/p.weight)/Math.log(0.995));
+  return { bmr, tdee, cal, pro, steps, weeks };
+}
+
+function renderSettings(){
+  const s = state.settings, c = state.cfg||{};
+  $('#page-settings').innerHTML = `
+  <div class="stack">
+    <div class="card">
+      <h3>Targets</h3><div class="cs" style="margin-bottom:10px">De7o coaches against these numbers.</div>
+      <div class="frow2">
+        <div class="frow"><label>Calories / day</label><input id="sCal" type="number" inputmode="numeric" value="${num(s.calorie_target)??''}"></div>
+        <div class="frow"><label>Protein (g)</label><input id="sPro" type="number" inputmode="numeric" value="${num(s.protein_target)??''}"></div>
+        <div class="frow"><label>Steps</label><input id="sSteps" type="number" inputmode="numeric" value="${num(s.step_target)??''}"></div>
+        <div class="frow"><label>Sleep (h)</label><input id="sSleep" type="number" inputmode="decimal" step="0.1" value="${num(s.sleep_target)??''}"></div>
+        <div class="frow"><label>Goal weight (kg)</label><input id="sGoal" type="number" inputmode="decimal" step="0.1" value="${num(s.goal_weight)??''}"></div>
+        <div class="frow"><label>Training days / wk</label><input id="sDays" type="number" inputmode="numeric" min="1" max="7" value="${num(s.train_days)??''}"></div>
+      </div>
+      <button class="btn ghost" id="sRecalc">Recalculate from current weight</button>
+      <p class="hint mt" id="sRecalcOut"></p>
+      <button class="btn mt" id="sSave">Save targets</button>
+    </div>
+
+    <div class="card">
+      <h3>Connection</h3><div class="cs" style="margin-bottom:10px">Apps Script web app — also the webhook the Shortcuts post to.</div>
+      <div class="frow"><label>Backend URL (/exec)</label><input id="sUrl" value="${esc(c.url||'')}" autocapitalize="off" autocorrect="off"></div>
+      <div class="frow"><label>Shared token</label><input id="sTok" type="password" value="${esc(c.token||'')}" autocapitalize="off"></div>
+      <button class="btn ghost" id="sTest">Test connection</button>
+      <p class="hint mt" id="sPing">${state.lastPing? esc(state.lastPing):''}</p>
+    </div>
+
+    <div class="card">
+      <h3>Appearance</h3>
+      <div class="seg mt" id="themeSeg">
+        <button data-t="dark" class="${document.documentElement.dataset.theme==='dark'?'on':''}">Dark</button>
+        <button data-t="light" class="${document.documentElement.dataset.theme==='light'?'on':''}">Light</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Data</h3>
+      <div class="mt" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost small" id="expD">Export Daily CSV</button>
+        <button class="btn ghost small" id="expW">Export Workouts CSV</button>
+      </div>
+      <button class="btn danger mt" id="reOb">Re-run onboarding</button>
+    </div>
+
+    <div class="card"><h3>About</h3>
+      <div class="prow"><span>App</span><b>LEAN 1.0</b></div>
+      <div class="prow"><span>Coach model</span><b>claude-sonnet-4-6</b></div>
+      <div class="prow"><span>Timezone</span><b>Africa/Cairo</b></div>
+      <div class="prow"><span>Plan started</span><b>${esc(s.start_date||'–')}</b></div>
+    </div>
+  </div>`;
+
+  $('#sSave').onclick = () => {
+    const upd = { calorie_target:num($('#sCal').value), protein_target:num($('#sPro').value),
+      step_target:num($('#sSteps').value), sleep_target:num($('#sSleep').value),
+      goal_weight:num($('#sGoal').value), train_days:num($('#sDays').value) };
+    Object.keys(upd).forEach(k=>{ if(upd[k]==null) delete upd[k]; });
+    if(!Object.keys(upd).length) return toast('Nothing to save');
+    Object.assign(state.settings, upd); saveCache();
+    queuePush('saveSettings', { settings:upd });
+    toast('Targets saved ✓');
+  };
+  $('#sRecalc').onclick = () => {
+    const w = maAt(today()) ?? lastKnownWeight();
+    const p = { sex:s.sex||'male', weight:w, height:num(s.height_cm), age:num(s.age), activity:s.activity||'moderate', goal:num($('#sGoal').value) };
+    if(!p.weight||!p.height||!p.age) return toast('Missing profile data — re-run onboarding');
+    const t = computeTargets(p);
+    $('#sCal').value=t.cal; $('#sPro').value=t.pro; $('#sSteps').value=t.steps;
+    $('#sRecalcOut').textContent = `From ${wfmt(w)} kg → BMR ${t.bmr} · TDEE ${t.tdee} · 18% deficit. Hit Save to apply.`;
+  };
+  $('#sTest').onclick = async () => {
+    const url=$('#sUrl').value.trim(), token=$('#sTok').value.trim();
+    if(!url) return toast('Enter the /exec URL');
+    state.cfg = { url, token }; store.set(K.cfg, state.cfg);
+    $('#sPing').textContent = 'Testing…';
+    try {
+      const r = await api('ping');
+      state.lastPing = `✓ Connected · v${r.version} · API key ${r.anthropicKeySet?'set':'MISSING'} · ${r.missingTabs.length? 'missing tabs: '+r.missingTabs.join(','):'all tabs OK'}`;
+      $('#sPing').textContent = state.lastPing; toast('Connected ✓'); flushQueue();
+    } catch(e){ state.lastPing='✗ '+e.message; $('#sPing').textContent=state.lastPing; }
+  };
+  $$('#themeSeg button').forEach(b => b.onclick = () => setTheme(b.dataset.t));
+  $('#expD').onclick = () => exportCsv('lean-daily.csv',
+    ['date','weight_kg','sleep_hours','sleep_quality','active_kcal','resting_kcal','dietary_kcal','protein_g','steps','workout_done','workout_type','workout_minutes','mood','notes','data_source'], state.daily);
+  $('#expW').onclick = () => exportCsv('lean-workouts.csv',
+    ['date','type','duration_min','avg_hr','kcal','key_lifts','perceived_effort'], state.workouts);
+  $('#reOb').onclick = () => { if(confirm('Re-run onboarding? Your logged data stays; targets will be recomputed.')) showOnboard(1); };
+}
+
+function exportCsv(name, headers, rows){
+  const q = v => { const s=String(v==null?'':v); return /[",\n]/.test(s)? '"'+s.replace(/"/g,'""')+'"' : s; };
+  const csv = headers.join(',')+'\n'+rows.map(r=>headers.map(h=>q(r[h])).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('CSV exported');
+}
+
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  store.set(K.theme, t);
+  $('#metaTheme').setAttribute('content', t==='dark'? '#000000':'#F2F2F7');
+  if(state.page==='trends') requestAnimationFrame(drawAllCharts);
+  if(state.page==='settings') renderSettings();
+}
+
+/* =========================== ONBOARDING =========================== */
+const ob = { step:0, d:{ sex:'male', train_type:'gym', activity:'moderate', train_days:4, logs_food:'health' } };
+function showOnboard(step){ ob.step = step; $('#ob').classList.add('show'); renderOb(); }
+function hideOnboard(){ $('#ob').classList.remove('show'); }
+function obDots(){ return `<div class="dots">${[0,1,2,3,4,5].map(i=>`<i class="${i<=ob.step?'on':''}"></i>`).join('')}</div>`; }
+function segHTML(id, opts, cur){
+  return `<div class="seg" id="${id}">${opts.map(o=>`<button data-v="${o[0]}" class="${cur===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
+}
+function bindSeg(id, key){
+  $$('#'+id+' button').forEach(b => b.onclick = () => { ob.d[key]=b.dataset.v; $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); });
+}
+
+function renderOb(){
+  const d = ob.d, el = $('#obInner');
+  const steps = [
+`<div class="brand">LEAN</div><h1>Connect your backend</h1>
+<p class="lead">One-time setup. Paste the Apps Script web app URL and the shared token — from steps 3–4 of the setup guide.</p>
+<div class="frow"><label>Backend URL (ends in /exec)</label><input id="obUrl" autocapitalize="off" autocorrect="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc((state.cfg&&state.cfg.url)||'')}"></div>
+<div class="frow"><label>Shared token</label><input id="obTok" autocapitalize="off" autocorrect="off" value="${esc((state.cfg&&state.cfg.token)||'')}"></div>
+<p class="err" id="obErr"></p>
+<div class="obnav"><button class="btn" id="obNext">Test & continue</button></div>`,
+
+`${obDots()}<h1>About you</h1><p class="lead">Used once, to compute your plan. Metric, obviously.</p>
+<div class="frow2">
+  <div class="frow"><label>Age</label><input id="obAge" type="number" inputmode="numeric" value="${d.age||''}"></div>
+  <div class="frow"><label>Height (cm)</label><input id="obH" type="number" inputmode="numeric" value="${d.height||''}"></div></div>
+<div class="frow"><label>Current weight (kg)</label><input id="obW" type="number" inputmode="decimal" step="0.1" value="${d.weight||''}"></div>
+<div class="frow"><label>Sex</label>${segHTML('obSex',[['male','Male'],['female','Female']],d.sex)}</div>
+<p class="err" id="obErr"></p>
+<div class="obnav"><button class="btn" id="obNext">Continue</button></div>`,
+
+`${obDots()}<h1>The goal</h1><p class="lead">Recomposition: lose fat, keep the muscle. The number is a direction, not an obsession.</p>
+<div class="frow"><label>Goal weight (kg)</label><input id="obG" type="number" inputmode="decimal" step="0.1" value="${d.goal||''}"></div>
+<p class="err" id="obErr"></p>
+<div class="obnav"><button class="btn ghost backbtn" id="obBack">Back</button><button class="btn" id="obNext">Continue</button></div>`,
+
+`${obDots()}<h1>Training</h1>
+<div class="frow"><label>Days per week</label>${segHTML('obDays',[[3,'3'],[4,'4'],[5,'5'],[6,'6']],Number(d.train_days))}</div>
+<div class="frow"><label>Type</label>${segHTML('obType',[['gym','Gym'],['swim','Swimming'],['both','Both']],d.train_type)}</div>
+<div class="frow"><label>Daily activity outside training</label><select id="obAct">
+  ${[['sedentary','Sedentary — mostly desk/study'],['light','Light — on my feet some of the day'],['moderate','Moderate — active most days'],['high','High — physically demanding days']]
+    .map(o=>`<option value="${o[0]}" ${d.activity===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+<div class="obnav"><button class="btn ghost backbtn" id="obBack">Back</button><button class="btn" id="obNext">Continue</button></div>`,
+
+`${obDots()}<h1>Food logging</h1><p class="lead">If you log meals in an app synced to Apple Health, the morning Shortcut pulls calories & protein automatically — zero typing.</p>
+<div class="frow">${segHTML('obFood',[['health','Synced via Apple Health'],['manual','I\'ll log in LEAN']],d.logs_food)}</div>
+<div class="obnav"><button class="btn ghost backbtn" id="obBack">Back</button><button class="btn" id="obNext">Continue</button></div>`,
+
+'' // built dynamically in step 5
+  ];
+
+  if(ob.step===5){
+    const t = computeTargets({ sex:d.sex, weight:Number(d.weight), height:Number(d.height), age:Number(d.age), activity:d.activity, goal:Number(d.goal) });
+    ob.t = t;
+    const proj = t.weeks? addDays(today(), t.weeks*7) : null;
+    el.innerHTML = `${obDots()}<h1>Your plan</h1><p class="lead">A moderate ~18% deficit — aggressive cuts cost muscle, so you don't get one.</p>
+    <div class="card">
+      <div class="prow"><span>Calories<span class="sub2">TDEE ${t.tdee} − 18%</span></span><b>${t.cal} kcal/day</b></div>
+      <div class="prow"><span>Protein<span class="sub2">2.0 g/kg</span></span><b>${t.pro} g/day</b></div>
+      <div class="prow"><span>Steps</span><b>${fmt(t.steps)}/day</b></div>
+      <div class="prow"><span>Sleep</span><b>7.5 h</b></div>
+      <div class="prow"><span>BMR</span><b>${t.bmr} kcal</b></div>
+      ${proj? `<div class="prow"><span>Goal ${wfmt(Number(d.goal))} kg<span class="sub2">at ~0.5% BW/week</span></span><b>~${shortDate(proj)} (${t.weeks} wks)</b></div>`:''}
+    </div>
+    <p class="hint mt">During recomposition the scale slows while muscle comes on — that's expected, not failure. Judge by the 7-day average and the lifts. All targets stay editable in Settings.</p>
+    <div class="obnav"><button class="btn ghost backbtn" id="obBack">Back</button><button class="btn" id="obNext">Lock it in</button></div>`;
+  } else {
+    el.innerHTML = steps[ob.step];
+  }
+
+  const err = m => { const e=$('#obErr'); if(e) e.textContent=m; };
+  if(ob.step===1) bindSeg('obSex','sex');
+  if(ob.step===3){ bindSeg('obDays','train_days'); bindSeg('obType','train_type'); }
+  if(ob.step===4) bindSeg('obFood','logs_food');
+  const back = $('#obBack'); if(back) back.onclick = () => { ob.step--; renderOb(); };
+
+  $('#obNext').onclick = async () => {
+    if(ob.step===0){
+      const url=$('#obUrl').value.trim(), token=$('#obTok').value.trim();
+      if(!url.includes('/exec')) return err('That doesn\'t look like a web app /exec URL.');
+      state.cfg={url,token}; store.set(K.cfg,state.cfg);
+      err(''); $('#obNext').disabled=true; $('#obNext').textContent='Testing…';
+      try {
+        await api('ping');
+        const b = await refresh();
+        if(String(b.settings.onboarded)==='true'){ hideOnboard(); showPage('today'); toast('Connected — welcome back'); return; }
+        ob.step=1;
+      } catch(e){ err(e.message); }
+      $('#obNext').disabled=false; $('#obNext').textContent='Test & continue'; renderOb(); return;
+    }
+    if(ob.step===1){
+      ob.d.age=num($('#obAge').value); ob.d.height=num($('#obH').value); ob.d.weight=num($('#obW').value);
+      if(!ob.d.age||ob.d.age<14||ob.d.age>90) return err('Enter a valid age.');
+      if(!ob.d.height||ob.d.height<120||ob.d.height>230) return err('Enter height in cm.');
+      if(!ob.d.weight||ob.d.weight<35||ob.d.weight>250) return err('Enter weight in kg.');
+    }
+    if(ob.step===2){
+      ob.d.goal=num($('#obG').value);
+      if(!ob.d.goal||ob.d.goal<35||ob.d.goal>250) return err('Enter a goal weight in kg.');
+      if(ob.d.goal >= ob.d.weight*1.05) return err('That\'s a bulk, not a recomposition — set a goal at or below current weight.');
+    }
+    if(ob.step===3) ob.d.activity=$('#obAct').value;
+    if(ob.step===5) return finishOnboard();
+    ob.step++; renderOb();
+  };
+}
+
+function finishOnboard(){
+  const d=ob.d, t=ob.t, d0=today();
+  const settings = {
+    onboarded:'true', start_date: state.settings.start_date || d0,
+    age:d.age, sex:d.sex, height_cm:d.height, start_weight:d.weight, goal_weight:d.goal,
+    train_days:d.train_days, train_type:d.train_type, activity:d.activity, logs_food:d.logs_food,
+    bmr:t.bmr, tdee:t.tdee, calorie_target:t.cal, protein_target:t.pro,
+    step_target:t.steps, sleep_target:7.5, weekly_loss_pct:0.5
+  };
+  Object.assign(state.settings, settings); saveCache();
+  queuePush('saveSettings', { settings });
+  applyLocalDaily(d0, { weight_kg:d.weight });
+  queuePush('syncDaily', { date:d0, weight_kg:d.weight, data_source:'manual' });
+  hideOnboard(); showPage('today');
+  toast('Plan locked. Yalla — day 1.');
+}
+
+/* =========================== INIT =========================== */
+function init(){
+  setTheme(store.get(K.theme) || 'dark');
+  loadLocal();
+  $$('.tab').forEach(b => b.onclick = () => showPage(b.dataset.page));
+  $('#sheetBg').onclick = closeSheet;
+  $('#btnSend').onclick = sendChat;
+  $('#chatInput').addEventListener('keydown', e => { if(e.key==='Enter') sendChat(); });
+  $('#btnReview').onclick = runReview;
+  renderSync();
+
+  if(!state.cfg || !state.cfg.url){ showOnboard(0); return; }
+  showPage('today');                       // instant paint from cache
+  refresh().then(()=>{
+    if(String(state.settings.onboarded)!=='true') showOnboard(1);
+    else renderPage();
+    flushQueue();
+  }).catch(e=>{
+    if(String(state.settings.onboarded)!=='true') showOnboard(1);
+    else toast('Showing cached data — '+e.message, 3000);
+  });
+}
+init();
+</script>
+</body>
+</html>
